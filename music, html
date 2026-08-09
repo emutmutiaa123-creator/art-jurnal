@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Musik Interaktif</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #1a1a2e;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    h1 { margin-bottom: 5px; color: #f39c12; }
+    p { margin-bottom: 25px; color: #bdc3c7; }
+
+    /* Navigasi Instrumen */
+    .menu {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .btn-inst {
+      padding: 10px 20px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      background: #0f3460;
+      color: #fff;
+      transition: 0.2s;
+    }
+
+    .btn-inst.active, .btn-inst:hover {
+      background: #e94560;
+      transform: scale(1.05);
+    }
+
+    /* Area Gitar */
+    .guitar-container {
+      display: flex;
+      gap: 15px;
+      background: #16213e;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+    }
+
+    .string-btn {
+      width: 60px;
+      height: 250px;
+      background: #0f3460;
+      border: 2px solid #533483;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 0;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.1s;
+    }
+
+    /* Garis Senar */
+    .string-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: #bdc3c7;
+      box-shadow: 0 0 5px rgba(255,255,255,0.5);
+    }
+
+    .string-btn:active, .string-btn.pressed {
+      background: #e94560;
+    }
+
+    .key-hint {
+      font-weight: bold;
+      background: rgba(0,0,0,0.4);
+      padding: 4px 8px;
+      border-radius: 5px;
+      z-index: 1;
+    }
+
+    /* Mode Harmonika */
+    .harmonica-container {
+      display: flex;
+      gap: 8px;
+      background: #333;
+      padding: 15px;
+      border-radius: 10px;
+      border: 4px solid #f39c12;
+    }
+
+    .hole-btn {
+      width: 50px;
+      height: 80px;
+      background: #222;
+      border: 2px solid #f39c12;
+      color: #f39c12;
+      border-radius: 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .hole-btn:active, .hole-btn.pressed {
+      background: #f39c12;
+      color: #222;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <h1>🎸 Studio Musik CookieKu</h1>
+  <p>Pilih instrumen dan tekan tombol/keyboard untuk memainkannya!</p>
+
+  <div class="menu">
+    <button class="btn-inst active" onclick="switchInstrument('guitar')">Gitar 🎸</button>
+    <button class="btn-inst" onclick="switchInstrument('harmonica')">Harmonika 🪗</button>
+  </div>
+
+  <div id="guitar" class="guitar-container">
+    <div class="string-btn" onclick="playNote(164.81, 'sawtooth')" id="g-E">
+      <span class="key-hint">A / Senar 6</span><span class="key-hint">E2</span>
+    </div>
+    <div class="string-btn" onclick="playNote(220.00, 'sawtooth')" id="g-A">
+      <span class="key-hint">S / Senar 5</span><span class="key-hint">A2</span>
+    </div>
+    <div class="string-btn" onclick="playNote(293.66, 'sawtooth')" id="g-D">
+      <span class="key-hint">D / Senar 4</span><span class="key-hint">D3</span>
+    </div>
+    <div class="string-btn" onclick="playNote(392.00, 'sawtooth')" id="g-G">
+      <span class="key-hint">F / Senar 3</span><span class="key-hint">G3</span>
+    </div>
+    <div class="string-btn" onclick="playNote(493.88, 'sawtooth')" id="g-B">
+      <span class="key-hint">J / Senar 2</span><span class="key-hint">B3</span>
+    </div>
+    <div class="string-btn" onclick="playNote(659.25, 'sawtooth')" id="g-e2">
+      <span class="key-hint">K / Senar 1</span><span class="key-hint">E4</span>
+    </div>
+  </div>
+
+  <div id="harmonica" class="harmonica-container hidden">
+    <div class="hole-btn" onclick="playNote(523.25, 'square')" id="h-1">Lubang 1<br><small>(Z)</small></div>
+    <div class="hole-btn" onclick="playNote(587.33, 'square')" id="h-2">Lubang 2<br><small>(X)</small></div>
+    <div class="hole-btn" onclick="playNote(659.25, 'square')" id="h-3">Lubang 3<br><small>(C)</small></div>
+    <div class="hole-btn" onclick="playNote(698.46, 'square')" id="h-4">Lubang 4<br><small>(V)</small></div>
+    <div class="hole-btn" onclick="playNote(783.99, 'square')" id="h-5">Lubang 5<br><small>(B)</small></div>
+  </div>
+
+  <script>
+    // Inisialisasi Audio Context
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    // Fungsi Pembunyian Nada sintetis
+    function playNote(freq, type) {
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      const osc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+
+      osc.type = type; // Jenis gelombang suara
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+      // Effect Fade-out (Dempul suara)
+      gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.2);
+
+      osc.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + 1.2);
+    }
+
+    // Fungsi Ganti Instrumen
+    function switchInstrument(type) {
+      document.querySelectorAll('.btn-inst').forEach(b => b.classList.remove('active'));
+      if (type === 'guitar') {
+        document.getElementById('guitar').classList.remove('hidden');
+        document.getElementById('harmonica').classList.add('hidden');
+        event.target.classList.add('active');
+      } else {
+        document.getElementById('guitar').classList.add('hidden');
+        document.getElementById('harmonica').classList.remove('hidden');
+        event.target.classList.add('active');
+      }
+    }
+
+    // Kontrol Keyboard
+    const keyMap = {
+      'a': 'g-E', 's': 'g-A', 'd': 'g-D', 'f': 'g-G', 'j': 'g-B', 'k': 'g-e2',
+      'z': 'h-1', 'x': 'h-2', 'c': 'h-3', 'v': 'h-4', 'b': 'h-5'
+    };
+
+    window.addEventListener('keydown', (e) => {
+      const id = keyMap[e.key.toLowerCase()];
+      if (id) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains('pressed')) {
+          el.classList.add('pressed');
+          el.click();
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      const id = keyMap[e.key.toLowerCase()];
+      if (id) {
+        const el = document.getElementById(id);
+        if (el)
