@@ -1,0 +1,748 @@
+<!DOCTYPE1 html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Labirin Logika & Teka-Teki - Neon Cyber Edition</title>
+  <style>
+    :root {
+      --bg-color: #0b0c10;
+      --card-bg: #1f2833;
+      --primary: #66fcf1;
+      --secondary: #45a29e;
+      --accent-pink: #ff007f;
+      --accent-gold: #ffd700;
+      --text: #c5c6c7;
+      --text-bright: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 15px;
+    }
+
+    h1 {
+      color: var(--primary);
+      text-shadow: 0 0 10px rgba(102, 252, 241, 0.5);
+      margin-bottom: 10px;
+      text-align: center;
+      font-size: 1.8rem;
+    }
+
+    /* Tab Navigation */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 600px;
+    }
+
+    .tab-btn {
+      background: #121821;
+      border: 1px solid var(--secondary);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.2s ease;
+      font-size: 0.85rem;
+    }
+
+    .tab-btn:hover {
+      background: var(--secondary);
+      color: #000;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #000;
+      box-shadow: 0 0 12px var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Main Container */
+    .game-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      border: 1px solid rgba(102, 252, 241, 0.2);
+      padding: 20px;
+      width: 100%;
+      max-width: 500px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .mode-panel {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .mode-panel.active {
+      display: flex;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      margin-bottom: 15px;
+      background: rgba(0,0,0,0.3);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      border-left: 3px solid var(--primary);
+    }
+
+    .status-value {
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    /* Common Buttons */
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn {
+      background: transparent;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      background: var(--primary);
+      color: #000;
+    }
+
+    /* --- MODE 1: LOGIKA ANGKA --- */
+    .grid-maze {
+      display: grid;
+      gap: 6px;
+      margin: 10px 0;
+    }
+
+    .maze-tile {
+      width: 50px;
+      height: 50px;
+      background: #121821;
+      border: 1px solid #2c3e50;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.9rem;
+      color: var(--text-bright);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .maze-tile.start { border-color: var(--accent-gold); color: var(--accent-gold); }
+    .maze-tile.goal { border-color: var(--accent-pink); color: var(--accent-pink); }
+    .maze-tile.visited { background: var(--secondary); color: #000; }
+    .maze-tile.current { background: var(--primary); color: #000; box-shadow: 0 0 10px var(--primary); }
+
+    /* --- MODE 2: MEMORI VISUAL --- */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 15px 0;
+    }
+
+    .memory-tile {
+      width: 60px;
+      height: 60px;
+      background: #121821;
+      border: 1px solid #2c3e50;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .memory-tile.active {
+      background: var(--primary);
+      box-shadow: 0 0 15px var(--primary);
+    }
+
+    .memory-tile.error {
+      background: var(--accent-pink);
+      box-shadow: 0 0 15px var(--accent-pink);
+    }
+
+    /* --- MODE 3: KATA & ANAGRAM --- */
+    .clue-box {
+      font-style: italic;
+      color: var(--accent-gold);
+      margin-bottom: 15px;
+      text-align: center;
+      min-height: 40px;
+    }
+
+    .word-slots, .letter-bank {
+      display: flex;
+      gap: 8px;
+      margin: 10px 0;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .letter-tile {
+      width: 40px;
+      height: 40px;
+      background: #121821;
+      border: 1px solid var(--primary);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .letter-tile.empty {
+      border-style: dashed;
+      border-color: #444;
+      color: transparent;
+    }
+
+    /* --- MODE 4: SUDOKU MINI --- */
+    .sudoku-grid {
+      display: grid;
+      gap: 2px;
+      background: var(--primary);
+      padding: 2px;
+      border-radius: 6px;
+      margin: 10px 0;
+    }
+
+    .sudoku-cell {
+      background: var(--card-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      cursor: pointer;
+      color: var(--text-bright);
+    }
+
+    .sudoku-cell.given { color: var(--accent-gold); cursor: not-allowed; }
+    .sudoku-cell.selected { background: #34495e; border: 1px solid var(--primary); }
+    .sudoku-cell.invalid { color: var(--accent-pink); }
+
+    .sudoku-keypad {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .key-btn {
+      width: 36px;
+      height: 36px;
+      background: #121821;
+      border: 1px solid var(--secondary);
+      color: var(--primary);
+      font-weight: bold;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>LABIRIN LOGIKA & TEKA-TEKI</h1>
+
+  <!-- Navigation Tabs -->
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('mode-math')">Logika Angka</button>
+    <button class="tab-btn" onclick="switchTab('mode-memory')">Memori Visual</button>
+    <button class="tab-btn" onclick="switchTab('mode-word')">Teka-Teki Kata</button>
+    <button class="tab-btn" onclick="switchTab('mode-sudoku')">Sudoku Mini</button>
+  </div>
+
+  <div class="game-card">
+
+    <!-- MODE 1: LOGIKA ANGKA -->
+    <div id="mode-math" class="mode-panel active">
+      <div class="status-bar">
+        <div>Target: <span id="math-target" class="status-value">15</span></div>
+        <div>Nilai: <span id="math-current" class="status-value">0</span></div>
+      </div>
+      <div id="maze-container" class="grid-maze"></div>
+      <div class="btn-group">
+        <button class="btn" onclick="resetMathMaze()">Ulangi</button>
+      </div>
+    </div>
+
+    <!-- MODE 2: MEMORI VISUAL -->
+    <div id="mode-memory" class="mode-panel">
+      <div class="status-bar">
+        <div>Ronde: <span id="mem-round" class="status-value">1</span></div>
+        <div>Skor: <span id="mem-score" class="status-value">0</span></div>
+      </div>
+      <div id="memory-container" class="memory-grid"></div>
+      <div class="btn-group">
+        <button class="btn" onclick="startMemoryGame()">Mulai Ulang</button>
+      </div>
+    </div>
+
+    <!-- MODE 3: TEKA-TEKI KATA -->
+    <div id="mode-word" class="mode-panel">
+      <div class="status-bar">
+        <div>Level: <span id="word-level" class="status-value">1</span></div>
+      </div>
+      <div id="word-clue" class="clue-box">Petunjuk...</div>
+      <div id="word-slots" class="word-slots"></div>
+      <div id="word-bank" class="letter-bank"></div>
+      <div class="btn-group">
+        <button class="btn" onclick="resetWord()">Hapus Jawaban</button>
+      </div>
+    </div>
+
+    <!-- MODE 4: SUDOKU MINI -->
+    <div id="mode-sudoku" class="mode-panel">
+      <div class="status-bar">
+        <div>Ukuran: 
+          <select id="sudoku-size" onchange="initSudoku()" style="background:#121821; color:var(--primary); border:none;">
+            <option value="4">4 x 4</option>
+            <option value="6">6 x 6</option>
+          </select>
+        </div>
+        <div>Status: <span id="sudoku-status" class="status-value">Mainkan</span></div>
+      </div>
+      <div id="sudoku-container" class="sudoku-grid"></div>
+      <div id="sudoku-keypad" class="sudoku-keypad"></div>
+      <div class="btn-group">
+        <button class="btn" onclick="checkSudoku()">Validasi</button>
+        <button class="btn" onclick="initSudoku()">Baru</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // --- UTILS & AUDIO SYNTHESIS ---
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(freq, type = 'sine', duration = 0.1) {
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.mode-panel').forEach(panel => panel.classList.remove('active'));
+      
+      event.target.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+
+      if(tabId === 'mode-math') resetMathMaze();
+      if(tabId === 'mode-memory') startMemoryGame();
+      if(tabId === 'mode-word') initWordGame();
+      if(tabId === 'mode-sudoku') initSudoku();
+    }
+
+    /* --- MODE 1: LOGIKA ANGKA --- */
+    const mathGridData = [
+      ['0', '+3', '+2', '+5'],
+      ['+1', '+4', '-2', '+1'],
+      ['x2', '+2', '+3', '-1'],
+      ['+1', 'x2', '+2', 'GOAL']
+    ];
+    let mathPos = [0, 0];
+    let mathCurrentVal = 0;
+    let mathTargetVal = 22;
+    let mathVisited = [];
+
+    function resetMathMaze() {
+      mathPos = [0, 0];
+      mathCurrentVal = 0;
+      mathVisited = ['0,0'];
+      document.getElementById('math-target').innerText = mathTargetVal;
+      document.getElementById('math-current').innerText = mathCurrentVal;
+      renderMathMaze();
+    }
+
+    function renderMathMaze() {
+      const container = document.getElementById('maze-container');
+      container.style.gridTemplateColumns = `repeat(4, 50px)`;
+      container.innerHTML = '';
+
+      for(let r=0; r<4; r++) {
+        for(let c=0; c<4; c++) {
+          const tile = document.createElement('div');
+          tile.className = 'maze-tile';
+          const key = `${r},${c}`;
+          
+          if(r===0 && c===0) { tile.classList.add('start'); tile.innerText = 'START'; }
+          else if(r===3 && c===3) { tile.classList.add('goal'); tile.innerText = 'GOAL'; }
+          else { tile.innerText = mathGridData[r][c]; }
+
+          if(mathVisited.includes(key)) tile.classList.add('visited');
+          if(mathPos[0] === r && mathPos[1] === c) tile.classList.add('current');
+
+          tile.onclick = () => moveMathMaze(r, c);
+          container.appendChild(tile);
+        }
+      }
+    }
+
+    function moveMathMaze(r, c) {
+      const [cr, cc] = mathPos;
+      const isAdjacent = (Math.abs(r - cr) + Math.abs(c - cc)) === 1;
+      const key = `${r},${c}`;
+
+      if (isAdjacent && !mathVisited.includes(key)) {
+        mathPos = [r, c];
+        mathVisited.push(key);
+        
+        const valStr = mathGridData[r][c];
+        if (valStr !== 'GOAL' && valStr !== '0') {
+          const op = valStr[0];
+          const num = parseInt(valStr.slice(1));
+          if(op === '+') mathCurrentVal += num;
+          if(op === '-') mathCurrentVal -= num;
+          if(op === 'x') mathCurrentVal *= num;
+        }
+
+        playTone(300 + mathCurrentVal * 20);
+        document.getElementById('math-current').innerText = mathCurrentVal;
+        renderMathMaze();
+
+        if (r === 3 && c === 3) {
+          if (mathCurrentVal === mathTargetVal) {
+            playTone(600, 'triangle', 0.4);
+            alert('Selamat! Anda mencapai target secara tepat!');
+          } else {
+            playTone(150, 'sawtooth', 0.4);
+            alert(`Selesai, namun nilai Anda (${mathCurrentVal}) tidak sesuai target (${mathTargetVal}). Coba lagi!`);
+            resetMathMaze();
+          }
+        }
+      }
+    }
+
+    /* --- MODE 2: MEMORI VISUAL --- */
+    let memorySequence = [];
+    let playerSequence = [];
+    let memRound = 1;
+    let memScore = 0;
+    let isAcceptingInput = false;
+
+    function startMemoryGame() {
+      memRound = 1;
+      memScore = 0;
+      document.getElementById('mem-round').innerText = memRound;
+      document.getElementById('mem-score').innerText = memScore;
+      createMemoryGrid();
+      nextMemoryRound();
+    }
+
+    function createMemoryGrid() {
+      const container = document.getElementById('memory-container');
+      container.innerHTML = '';
+      for(let i=0; i<16; i++) {
+        const tile = document.createElement('div');
+        tile.className = 'memory-tile';
+        tile.dataset.id = i;
+        tile.onclick = () => handleMemoryClick(i);
+        container.appendChild(tile);
+      }
+    }
+
+    function nextMemoryRound() {
+      playerSequence = [];
+      isAcceptingInput = false;
+      memorySequence = [];
+      const count = 2 + memRound;
+      
+      while(memorySequence.length < count) {
+        const rand = Math.floor(Math.random() * 16);
+        if(!memorySequence.includes(rand)) memorySequence.push(rand);
+      }
+
+      // Flash sequence
+      let idx = 0;
+      const interval = setInterval(() => {
+        if(idx < memorySequence.length) {
+          flashTile(memorySequence[idx]);
+          idx++;
+        } else {
+          clearInterval(interval);
+          isAcceptingInput = true;
+        }
+      }, 700);
+    }
+
+    function flashTile(id) {
+      const tile = document.querySelector(`.memory-tile[data-id='${id}']`);
+      if(tile) {
+        tile.classList.add('active');
+        playTone(400 + id * 20);
+        setTimeout(() => tile.classList.remove('active'), 400);
+      }
+    }
+
+    function handleMemoryClick(id) {
+      if(!isAcceptingInput) return;
+
+      const expected = memorySequence[playerSequence.length];
+      if(id === expected) {
+        flashTile(id);
+        playerSequence.push(id);
+        if(playerSequence.length === memorySequence.length) {
+          memScore += 10;
+          memRound++;
+          document.getElementById('mem-round').innerText = memRound;
+          document.getElementById('mem-score').innerText = memScore;
+          isAcceptingInput = false;
+          setTimeout(nextMemoryRound, 1000);
+        }
+      } else {
+        const tile = document.querySelector(`.memory-tile[data-id='${id}']`);
+        tile.classList.add('error');
+        playTone(150, 'sawtooth', 0.3);
+        setTimeout(() => {
+          tile.classList.remove('error');
+          alert('Pola salah! Game diulang.');
+          startMemoryGame();
+        }, 500);
+      }
+    }
+
+    /* --- MODE 3: TEKA-TEKI KATA --- */
+    const wordList = [
+      { word: 'JUPITER', clue: 'Planet terbesar dalam sistem Tata Surya kita.' },
+      { word: 'FOTOSINTESIS', clue: 'Proses tumbuhan hijau membuat makanan sendiri.' },
+      { word: 'LOGIKA', clue: 'Penalaran dan cara berpikir yang masuk akal.' }
+    ];
+    let wordIdx = 0;
+    let currentWordObj = {};
+    let userWord = [];
+
+    function initWordGame() {
+      currentWordObj = wordList[wordIdx];
+      userWord = new Array(currentWordObj.word.length).fill('');
+      document.getElementById('word-level').innerText = wordIdx + 1;
+      document.getElementById('word-clue').innerText = `"${currentWordObj.clue}"`;
+      renderWordPuzzle();
+    }
+
+    function renderWordPuzzle() {
+      const slots = document.getElementById('word-slots');
+      const bank = document.getElementById('word-bank');
+      slots.innerHTML = '';
+      bank.innerHTML = '';
+
+      userWord.forEach((char) => {
+        const tile = document.createElement('div');
+        tile.className = `letter-tile ${char ? '' : 'empty'}`;
+        tile.innerText = char || '';
+        slots.appendChild(tile);
+      });
+
+      // Scramble letters
+      const scrambled = currentWordObj.word.split('').sort(() => 0.5 - Math.random());
+      scrambled.forEach((char) => {
+        const tile = document.createElement('div');
+        tile.className = 'letter-tile';
+        tile.innerText = char;
+        tile.onclick = () => {
+          const emptyIdx = userWord.indexOf('');
+          if(emptyIdx !== -1) {
+            userWord[emptyIdx] = char;
+            playTone(450);
+            renderWordPuzzle();
+            checkWordComplete();
+          }
+        };
+        bank.appendChild(tile);
+      });
+    }
+
+    function resetWord() {
+      userWord.fill('');
+      renderWordPuzzle();
+    }
+
+    function checkWordComplete() {
+      if(!userWord.includes('')) {
+        if(userWord.join('') === currentWordObj.word) {
+          playTone(600, 'triangle', 0.3);
+          alert('Tepat sekali!');
+          wordIdx = (wordIdx + 1) % wordList.length;
+          initWordGame();
+        } else {
+          playTone(200, 'sawtooth', 0.3);
+          alert('Kata belum tepat. Coba susun kembali!');
+          resetWord();
+        }
+      }
+    }
+
+    /* --- MODE 4: SUDOKU MINI --- */
+    let sudokuBoard = [];
+    let sudokuSize = 4;
+    let selectedSudokuCell = null;
+
+    const sudokuPuzzles = {
+      4: {
+        puzzle: [
+          [1, 0, 0, 4],
+          [0, 0, 2, 0],
+          [0, 3, 0, 0],
+          [2, 0, 0, 1]
+        ]
+      },
+      6: {
+        puzzle: [
+          [1, 0, 0, 4, 0, 0],
+          [0, 0, 6, 0, 2, 0],
+          [0, 2, 0, 0, 0, 5],
+          [5, 0, 0, 0, 1, 0],
+          [0, 1, 0, 3, 0, 0],
+          [0, 0, 4, 0, 0, 2]
+        ]
+      }
+    };
+
+    function initSudoku() {
+      sudokuSize = parseInt(document.getElementById('sudoku-size').value);
+      const template = sudokuPuzzles[sudokuSize].puzzle;
+      sudokuBoard = JSON.parse(JSON.stringify(template));
+      selectedSudokuCell = null;
+      document.getElementById('sudoku-status').innerText = 'Mainkan';
+      renderSudokuGrid();
+      renderSudokuKeypad();
+    }
+
+    function renderSudokuGrid() {
+      const container = document.getElementById('sudoku-container');
+      container.style.gridTemplateColumns = `repeat(${sudokuSize}, 1fr)`;
+      container.innerHTML = '';
+      const cellDimension = sudokuSize === 4 ? '50px' : '38px';
+
+      for(let r=0; r<sudokuSize; r++) {
+        for(let c=0; c<sudokuSize; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'sudoku-cell';
+          cell.style.width = cellDimension;
+          cell.style.height = cellDimension;
+
+          const isGiven = sudokuPuzzles[sudokuSize].puzzle[r][c] !== 0;
+          if(isGiven) cell.classList.add('given');
+          if(selectedSudokuCell && selectedSudokuCell[0] === r && selectedSudokuCell[1] === c) {
+            cell.classList.add('selected');
+          }
+
+          cell.innerText = sudokuBoard[r][c] !== 0 ? sudokuBoard[r][c] : '';
+          
+          cell.onclick = () => {
+            if(!isGiven) {
+              selectedSudokuCell = [r, c];
+              renderSudokuGrid();
+            }
+          };
+          container.appendChild(cell);
+        }
+      }
+    }
+
+    function renderSudokuKeypad() {
+      const keypad = document.getElementById('sudoku-keypad');
+      keypad.innerHTML = '';
+      for(let i=1; i<=sudokuSize; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'key-btn';
+        btn.innerText = i;
+        btn.onclick = () => fillSudoku(i);
+        keypad.appendChild(btn);
+      }
+      const eraseBtn = document.createElement('button');
+      eraseBtn.className = 'key-btn';
+      eraseBtn.innerText = 'X';
+      eraseBtn.onclick = () => fillSudoku(0);
+      keypad.appendChild(eraseBtn);
+    }
+
+    function fillSudoku(val) {
+      if(selectedSudokuCell) {
+        const [r, c] = selectedSudokuCell;
+        sudokuBoard[r][c] = val;
+        playTone(350 + val * 30);
+        renderSudokuGrid();
+      }
+    }
+
+    function checkSudoku() {
+      let isValid = true;
+      // Basic Row & Col duplicate validation
+      for(let i=0; i<sudokuSize; i++) {
+        let rowSet = new Set(), colSet = new Set();
+        for(let j=0; j<sudokuSize; j++) {
+          let rVal = sudokuBoard[i][j];
+          let cVal = sudokuBoard[j][i];
+          if(rVal === 0 || rowSet.has(rVal)) isValid = false;
+          if(cVal === 0 || colSet.has(cVal)) isValid = false;
+          rowSet.add(rVal);
+          colSet.add(cVal);
+        }
+      }
+
+      const status = document.getElementById('sudoku-status');
+      if(isValid) {
+        status.innerText = 'Selesai!';
+        status.style.color = 'var(--primary)';
+        playTone(600, 'triangle', 0.4);
+        alert('Luar biasa! Solusi Sudoku Anda benar!');
+      } else {
+        status.innerText = 'Ada Kesalahan';
+        status.style.color = 'var(--accent-pink)';
+        playTone(180, 'sawtooth', 0.3);
+      }
+    }
+
+    // Auto-start Mode 1 on page load
+    resetMathMaze();
+  </script>
+</body>
+</html>
