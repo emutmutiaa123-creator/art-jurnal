@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clash of Minds - Card Game</title>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --card-flip: #3b82f6;
+      --accent: #a855f7;
+      --text: #f8fafc;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      color: #c084fc;
+      margin-bottom: 5px;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    button {
+      background-color: var(--accent);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      opacity: 0.9;
+      transform: scale(1.05);
+    }
+
+    .stage-container {
+      width: 100%;
+      max-width: 600px;
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      display: none;
+    }
+
+    .active {
+      display: block;
+    }
+
+    /* Grid Kartu Memori */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .card {
+      background: var(--card-flip);
+      height: 100px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 14px;
+      user-select: none;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+      padding: 5px;
+      text-align: center;
+    }
+
+    .card-icon {
+      font-size: 32px;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"] {
+      width: 80%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: white;
+      font-size: 16px;
+      margin-top: 10px;
+    }
+
+    .result {
+      margin-top: 15px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🧠 CLASH OF MINDS 💜</h1>
+  <p>Pilih Babak Game Di Bawah Ini:</p>
+
+  <div class="nav-buttons">
+    <button onclick="showStage('numeric')">1. Numerik</button>
+    <button onclick="showStage('memory')">2. Memori Visual & English</button>
+    <button onclick="showStage('physics')">3. Fisika</button>
+  </div>
+
+  <div id="numeric" class="stage-container active">
+    <h2>🔢 Babak Numerik</h2>
+    <p>Hitung hasil operasi berikut (ingat aturan perkalian/pembagian dulu!):</p>
+    <h3 id="math-question">15 + 20 ÷ 4 × 3 - 8 = ?</h3>
+    <input type="text" id="math-answer" placeholder="Masukkan jawaban angka...">
+    <br><br>
+    <button onclick="checkNumeric()">Kirim Jawaban</button>
+    <div id="math-result" class="result"></div>
+  </div>
+
+  <div id="memory" class="stage-container">
+    <h2>🔤 Babak Memori Visual + English</h2>
+    <p id="memory-instruction">Hafalkan urutan objek gambar & kata di bawah ini!</p>
+    
+    <div class="cards-grid" id="memory-cards">
+      </div>
+
+    <button id="start-mem-btn" onclick="startMemoryGame()">Mulai Hafalkan (5 Detik)</button>
+    
+    <div id="memory-answer-section" style="display: none;">
+      <p><b>Soal 1:</b> Ketik ulang kalimat bahasa Inggris sesuai urutan kata aslinya:</p>
+      <input type="text" id="sentence-answer" placeholder="Contoh: Always Believe In Yourself"><br>
+
+      <p style="margin-top: 15px;"><b>Soal 2:</b> Sebutkan urutan objek gambarnya (dipisah koma):</p>
+      <input type="text" id="object-answer" placeholder="Contoh: Bintang, Roket, Planet, Mahkota">
+      <br><br>
+      <button onclick="checkMemory()">Cek Jawaban</button>
+    </div>
+    <div id="memory-result" class="result"></div>
+  </div>
+
+  <div id="physics" class="stage-container">
+    <h2>⚛️ Babak Fisika</h2>
+    <p><strong>Soal Fenomena:</strong></p>
+    <p>Ketika bus yang sedang berjalan kencang mendadak direm, para penumpang akan terdorong ke depan. Hukum Fisika manakah yang menjelaskan fenomena ini?</p>
+    <input type="text" id="physics-answer" placeholder="Masukkan nama hukum/konsep...">
+    <br><br>
+    <button onclick="checkPhysics()">Kirim Jawaban</button>
+    <div id="physics-result" class="result"></div>
+  </div>
+
+  <script>
+    function showStage(stageId) {
+      document.querySelectorAll('.stage-container').forEach(el => el.classList.remove('active'));
+      document.getElementById(stageId).classList.add('active');
+    }
+
+    // --- NUMERIK ---
+    function checkNumeric() {
+      const answer = document.getElementById('math-answer').value.trim();
+      const resultEl = document.getElementById('math-result');
+      if (answer === "22") {
+        resultEl.style.color = "#4ade80";
+        resultEl.innerText = "✅ Benar! Jawaban kamu tepat (22).";
+      } else {
+        resultEl.style.color = "#f87171";
+        resultEl.innerText = "❌ Kurang tepat. Coba hitung lagi!";
+      }
+    }
+
+    // --- MEMORI VISUAL & INGGRIS ---
+    // Data Kartu: gabungan Objek Gambar + Kata Inggris + Nama Objek Indo
+    const originalCards = [
+      { icon: "⭐", text: "Always", name: "bintang" },
+      { icon: "🚀", text: "Believe", name: "roket" },
+      { icon: "🪐", text: "In", name: "planet" },
+      { icon: "👑", text: "Yourself", name: "mahkota" }
+    ];
+
+    function renderCards(cards, hide = false) {
+      const container = document.getElementById('memory-cards');
+      container.innerHTML = "";
+      cards.forEach((cardData) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        if (hide) {
+          card.innerHTML = `<div class="card-icon">❓</div><div>Secret</div>`;
+        } else {
+          card.innerHTML = `<div class="card-icon">${cardData.icon}</div><div>${cardData.text}</div>`;
+        }
+        container.appendChild(card);
+      });
+    }
+
+    // Render tampilan awal
+    renderCards(originalCards);
+
+    function startMemoryGame() {
+      const btn = document.getElementById('start-mem-btn');
+      const instruction = document.getElementById('memory-instruction');
+      btn.disabled = true;
+
+      renderCards(originalCards, false);
+      instruction.innerText = "Ingat-ingat urutannya! Kartu akan diacak dan ditutup...";
+
+      setTimeout(() => {
+        let shuffled = [...originalCards].sort(() => Math.random() - 0.5);
+        renderCards(shuffled, true); // Tutup kartu
+        instruction.innerText = "Kartu telah diacak dan ditutup! Jawab pertanyaan di bawah:";
+        document.getElementById('memory-answer-section').style.display = 'block';
+      }, 5000);
+    }
+
+    function checkMemory() {
+      const sentenceInput = document.getElementById('sentence-answer').value.trim().toLowerCase();
+      const objectInput = document.getElementById('object-answer').value.trim().toLowerCase();
+      const resultEl = document.getElementById('memory-result');
+
+      const correctSentence = originalCards.map(c => c.text).join(" ").toLowerCase();
+      const correctObjects = originalCards.map(c => c.name).join(", ");
+
+      const isSentenceCorrect = sentenceInput === correctSentence;
+      // Memeriksa apakah semua kata objek ada di jawaban
+      const isObjectsCorrect = originalCards.every(c => objectInput.includes(c.name));
+
+      if (isSentenceCorrect && isObjectsCorrect) {
+        resultEl.style.color = "#4ade80";
+        resultEl.innerText = "🎉 SEMPURNA! Ingatan visual & kata kamu luar biasa!";
+      } else if (isSentenceCorrect || isObjectsCorrect) {
+        resultEl.style.color = "#fbbf24";
+        resultEl.innerText = "⚠️ Hampir benar! Salah satu jawabanmu sudah tepat.";
+      } else {
+        resultEl.style.color = "#f87171";
+        resultEl.innerText = `❌ Kurang tepat. Kalimat: "${originalCards.map(c => c.text).join(" ")}", Objek: "${correctObjects}"`;
+      }
+    }
+
+    // --- FISIKA ---
+    function checkPhysics() {
+      const answer = document.getElementById('physics-answer').value.trim().toLowerCase();
+      const resultEl = document.getElementById('physics-result');
+      
+      if (answer.includes("newton 1") || answer.includes("newton i") || answer.includes("kelembaman") || answer.includes("inersia")) {
+        resultEl.style.color = "#4ade80";
+        resultEl.innerText = "✅ Benar! Itu adalah Hukum I Newton (Kelembaman/Inersia).";
+      } else {
+        resultEl.style.color = "#f87171";
+        resultEl.innerText = "❌ Kurang tepat. Petunjuk: Berhubungan dengan Hukum Newton/Kelembaman.";
+      }
+    }
+  </script>
+</body>
+</html>
