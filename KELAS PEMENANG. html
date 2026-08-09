@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clash of Champions Game</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent: #a855f7;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --text: #f8fafc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .death-match {
+            color: var(--danger);
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        .question-box {
+            font-size: 1.2rem;
+            margin: 20px 0;
+            min-height: 80px;
+        }
+
+        input[type="text"] {
+            width: 80%;
+            padding: 10px;
+            border-radius: 6px;
+            border: none;
+            font-size: 1rem;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        button {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .cards-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .card {
+            width: 50px;
+            height: 70px;
+            background-color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 6px;
+        }
+
+        .card.hidden {
+            background-color: #475569;
+            color: transparent;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🏆 Clash of Champions</h2>
+    <div class="stats">
+        <span>Salah: <span id="wrong-count">0</span>/2</span>
+        <span id="status-tag">Status: AMAN</span>
+    </div>
+
+    <div id="game-area">
+        <div id="question" class="question-box">Tekan Mulai untuk Bertanding!</div>
+        <div id="memory-cards" class="cards-container"></div>
+        <input type="text" id="answer-input" placeholder="Ketik jawaban..." style="display:none;">
+        <br>
+        <button id="action-btn" onclick="startGame()">Mulai Game</button>
+    </div>
+</div>
+
+<script>
+    let currentStage = 0;
+    let wrongAnswers = 0;
+    let isDeathMatch = false;
+    let currentAnswer = "";
+    let memorySequence = [];
+
+    function playSound(type) {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'correct') {
+            osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+            osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1);
+            gain.gain.fadeOut(ctx.currentTime + 0.3);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.3);
+        } else {
+            osc.frequency.setValueAtTime(220, ctx.currentTime);
+            osc.frequency.setValueAtTime(164.81, ctx.currentTime + 0.15);
+            gain.gain.fadeOut(ctx.currentTime + 0.4);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.4);
+        }
+    }
+
+    const stages = [
+        () => {
+            document.getElementById('question').innerText = "Soal 1 (Aritmatika): Berapa (15 x 4) - 20 + (50 / 2)?";
+            currentAnswer = "65";
+            showInput();
+        },
+        () => {
+            document.getElementById('question').innerText = "Soal 2 (Deret Angka): 2, 4, 8, 16, 32, ... Berapa angka berikutnya?";
+            currentAnswer = "64";
+            showInput();
+        },
+        () => {
+            document.getElementById('question').innerText = "Soal 3 (Memori): Hafalkan 3 angka ini! Kartu akan tertutup dalam 5 detik.";
+            document.getElementById('answer-input').style.display = 'none';
+            document.getElementById('action-btn').style.display = 'none';
+            
+            memorySequence = [Math.floor(Math.random()*9)+1, Math.floor(Math.random()*9)+1, Math.floor(Math.random()*9)+1];
+            currentAnswer = memorySequence.join("");
+
+            const cardsDiv = document.getElementById('memory-cards');
+            cardsDiv.innerHTML = memorySequence.map(num => `<div class="card">${num}</div>`).join("");
+
+            setTimeout(() => {
+                cardsDiv.querySelectorAll('.card').forEach(c => c.classList.add('hidden'));
+                document.getElementById('question').innerText = "Ketik ulang urutan 3 angka tadi (tanpa spasi)!";
+                showInput();
+            }, 5000);
+        },
+        () => {
+            document.getElementById('memory-cards').innerHTML = "";
+            document.getElementById('question').innerText = "Soal 4 (Logika): Jika hari ini hari Minggu, hari apa 100 hari lagi?";
+            currentAnswer = "selasa";
+            showInput();
+        }
+    ];
+
+    function showInput() {
+        document.getElementById('answer-input').style.display = 'inline-block';
+        document.getElementById('action-btn').style.display = 'inline-block';
+        document.getElementById('action-btn').innerText = "Jawab";
+        document.getElementById('action-btn').onclick = checkAnswer;
+    }
+
+    function startGame() {
+        currentStage = 0;
+        wrongAnswers = 0;
+        isDeathMatch = false;
+        document.getElementById('wrong-count').innerText = "0";
+        document.getElementById('status-tag').innerText = "Status: AMAN";
+        document.getElementById('status-tag').className = "";
+        stages[currentStage]();
+    }
+
+    function checkAnswer() {
+        const userAns = document.getElementById('answer-input').value.trim().toLowerCase();
+        document.getElementById('answer-input').value = "";
+
+        if (userAns === currentAnswer) {
+            playSound('correct');
+            alert("BENAR! 🎉");
+            currentStage++;
+            if (currentStage < stages.length) {
+                stages[currentStage]();
+            } else {
+                document.getElementById('question').innerText = "🏆 SELAMAT! Kamu Juara Clash of Champions!";
+                document.getElementById('answer-input').style.display = 'none';
+                document.getElementById('action-btn').innerText = "Main Lagi";
+                document.getElementById('action-btn').onclick = startGame;
+            }
+        } else {
+            playSound('wrong');
+            wrongAnswers++;
+            document.getElementById('wrong-count').innerText = wrongAnswers;
+
+            if (wrongAnswers >= 2 && !isDeathMatch) {
+                isDeathMatch = true;
+                const statusTag = document.getElementById('status-tag');
+                statusTag.innerText = "Status: 💀 DEATH MATCH";
+                statusTag.className = "death-match";
+                alert("⚠️ SALAH 2 KALI! Kamu masuk ke babak DEATH MATCH! Satu kesalahan lagi game over!");
+            } else if (wrongAnswers > 2) {
+                alert("💀 GAME OVER! Kamu tereliminasi di Death Match!");
+                document.getElementById('question').innerText = "Game Over!";
+                document.getElementById('answer-input').style.display = 'none';
+                document.getElementById('action-btn').innerText = "Coba Lagi";
+                document.getElementById('action-btn').onclick = startGame;
+            } else {
+                alert("SALAH! Coba lagi!");
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
